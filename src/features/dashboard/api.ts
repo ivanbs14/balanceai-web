@@ -10,7 +10,7 @@ import type {
   CreateCardPayload,
   UpdateFixedCostPayload,
 } from "./api-types";
-import { API_BASE_URL } from "../../shared/api-config";
+import { BROWSER_API_BASE_URL as API_BASE_URL } from "../../shared/api-config";
 
 export class DashboardApiError extends Error {
   code?: string;

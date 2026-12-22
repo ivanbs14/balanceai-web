@@ -1,5 +1,5 @@
 import { AuthSessionResponse } from "./types";
-import { API_BASE_URL } from "../../shared/api-config";
+import { BROWSER_API_BASE_URL as API_BASE_URL } from "../../shared/api-config";
 
 export function getGoogleLoginUrl() {
   return `${API_BASE_URL}/auth/google`;
@@ -30,9 +30,10 @@ async function parseJsonResponse<T>(response: Response): Promise<T> {
 }
 
 export async function waitForAuthApiReady() {
-  await fetch(API_BASE_URL, {
+  const response = await fetch(API_BASE_URL, {
     cache: "no-store",
   });
+  if (!response.ok) throw new Error("API indisponível.");
 }
 
 export async function getSession() {

@@ -77,6 +77,18 @@ npm run dev
 
 Acesse **http://localhost:3000**. As requisições usam `credentials: "include"`, portanto o backend precisa permitir a origem do frontend e cookies nas configurações de CORS.
 
+## Login no domínio de produção
+
+A função [balance-api](netlify/functions/balance-api.mjs) encaminha `/api` e as rotas de autenticação e do painel financeiro para o Render. O navegador usa o mesmo domínio para o retorno do Google, o cookie de sessão e as chamadas do painel.
+
+1. No cliente OAuth do Google Cloud, adicione `https://balanceaiw.netlify.app/api/auth/google/callback` às URIs de redirecionamento autorizadas. Mantenha o endereço atual durante a migração.
+2. Gere um segredo aleatório com pelo menos 32 caracteres. Cadastre o mesmo valor em `BALANCE_WEB_PROXY_SECRET` no Render e na Netlify. Na Netlify, também configure `BALANCE_API_ORIGIN=https://balanceai-api.onrender.com`. Se houver seleção de escopo, use **Functions** para essas duas variáveis.
+3. Publique a revisão da API no Render com `FRONTEND_URL=https://balanceaiw.netlify.app` e `GOOGLE_WEB_PROXY_REDIRECT_URI=https://balanceaiw.netlify.app/api/auth/google/callback`. Preserve o `GOOGLE_REDIRECT_URI` atual para o fluxo direto.
+4. Depois que a API estiver no ar com essas variáveis, publique o frontend com `NEXT_PUBLIC_SAME_ORIGIN_API=true` no contexto **Production** da Netlify. Se houver seleção de escopo, use **Builds**.
+5. No iPhone, abra o site em abas normais do Safari e do Chrome. Entre pelo Google com uma conta já cadastrada, confirme que o painel carrega e recarregue a página para verificar a sessão. Faça logout e confirme que o acesso volta à tela de login.
+
+Para voltar ao fluxo direto, defina `NEXT_PUBLIC_SAME_ORIGIN_API=false` na Netlify e faça um novo build do frontend com o `NEXT_PUBLIC_API_URL` de produção.
+
 ## Scripts
 
 | Comando | Descrição |
