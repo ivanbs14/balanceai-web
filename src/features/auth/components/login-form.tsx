@@ -10,6 +10,9 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
+const supportMessage = "Olá! Preciso de ajuda com o Balance.";
+const supportUrl = `https://wa.me/5585999246230?text=${encodeURIComponent(supportMessage)}`;
+
 type LoginFormProps = {
   apiWakeErrorMessage: string | null;
   errorMessage: string | null;
@@ -152,20 +155,12 @@ export function LoginForm({
             </div>
 
             <div className="space-y-2">
-              <div className="flex items-center justify-between gap-4">
-                <label
-                  className="block font-mono text-xs uppercase tracking-[0.2em] text-primary"
-                  htmlFor="password"
-                >
-                  Senha
-                </label>
-                <button
-                  type="button"
-                  className="font-mono text-xs tracking-wider text-muted transition hover:text-primary"
-                >
-                  Esqueci minha senha
-                </button>
-              </div>
+              <label
+                className="block font-mono text-xs uppercase tracking-[0.2em] text-primary"
+                htmlFor="password"
+              >
+                Senha
+              </label>
 
               <div className="relative border border-border bg-surface-soft transition focus-within:border-primary">
                 <Lock
@@ -260,6 +255,17 @@ export function LoginForm({
         <p className="mt-5 flex items-center justify-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-muted">
           <ShieldCheck size={16} />
           Ambiente seguro e criptografado
+        </p>
+        <p className="mt-3 text-center text-sm text-muted">
+          Precisa redefinir sua senha ou tirar uma dúvida?{" "}
+          <a
+            href={supportUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-primary underline underline-offset-2 hover:text-primary-strong"
+          >
+            Contate o suporte pelo WhatsApp
+          </a>
         </p>
       </div>
     </main>
