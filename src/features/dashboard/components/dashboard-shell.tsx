@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { AppHeader } from "@/components/app-header";
 
 type DashboardShellProps = {
+  accountActions: ReactNode;
   monthSelector: ReactNode;
   summaryCards: ReactNode;
   primaryTable: ReactNode;
@@ -12,6 +13,7 @@ type DashboardShellProps = {
 };
 
 export function DashboardShell({
+  accountActions,
   monthSelector,
   summaryCards,
   primaryTable,
@@ -20,7 +22,7 @@ export function DashboardShell({
 }: DashboardShellProps) {
   return (
     <main className="min-h-screen">
-      <AppHeader />
+      <AppHeader accountActions={accountActions} />
 
       <div className="mx-auto w-full max-w-none px-1 pt-4 pb-8 sm:max-w-[1440px] sm:px-6 lg:px-10 lg:pt-5 lg:pb-10">
         <section className="flex flex-col gap-3 sm:gap-4">

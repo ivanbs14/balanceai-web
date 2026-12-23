@@ -2,10 +2,10 @@
 
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState, type ReactNode } from "react";
 import { AIComingSoonModal } from "@/components/ai-coming-soon-modal";
 
-export function AppHeader() {
+export function AppHeader({ accountActions }: { accountActions?: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const aiButtonRef = useRef<HTMLButtonElement>(null);
@@ -16,7 +16,7 @@ export function AppHeader() {
     <>
       <header className="border-b border-border bg-background/95">
         <div className="mx-auto w-full max-w-none px-1 py-2.5 sm:max-w-[1440px] sm:px-6 sm:py-4 lg:relative lg:px-10">
-          <div className="relative z-0 flex items-center">
+          <div className="relative z-0 flex flex-wrap items-center justify-between gap-2">
             <Image
               src="/logonameai.svg"
               alt="Balance-ai"
@@ -26,6 +26,7 @@ export function AppHeader() {
               style={{ width: "auto" }}
               priority
             />
+            {accountActions}
           </div>
 
           <nav

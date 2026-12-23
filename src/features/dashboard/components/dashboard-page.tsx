@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   BadgeDollarSign,
   Bolt,
@@ -175,6 +175,7 @@ function buildMonthOptionsForYear(year: number) {
 
 type DashboardPageProps = {
   userId: string;
+  accountActions: ReactNode;
 };
 
 type FixedFilter = "all" | "fixed" | "not-fixed";
@@ -203,7 +204,7 @@ type OpenCardTransactionsState = {
   errorMessage: string | null;
 };
 
-export function DashboardPage({ userId }: DashboardPageProps) {
+export function DashboardPage({ userId, accountActions }: DashboardPageProps) {
   const currentMonthId = useMemo(() => getCurrentMonthId(), []);
   const currentYear = useMemo(() => getCurrentYear(), []);
   const initialMonthId = useMemo(() => currentMonthId, [currentMonthId]);
@@ -1418,6 +1419,7 @@ export function DashboardPage({ userId }: DashboardPageProps) {
         }}
       />
       <DashboardShell
+        accountActions={accountActions}
         monthSelector={monthSelector}
         summaryCards={summaryCards}
         primaryTable={null}

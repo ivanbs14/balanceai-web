@@ -1,7 +1,7 @@
 "use client";
 
 import LinearProgress from "@mui/material/LinearProgress";
-import { startTransition, useEffect, useState } from "react";
+import { startTransition, useEffect, useRef, useState } from "react";
 import { DashboardPage } from "@/features/dashboard/components/dashboard-page";
 import {
   getGoogleLoginUrl,
@@ -21,6 +21,7 @@ const AUTH_ERROR_MAP: Record<string, string> = {
 };
 
 export function AuthenticatedHome() {
+  const profileDialogRef = useRef<HTMLDialogElement>(null);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -220,24 +221,38 @@ export function AuthenticatedHome() {
           </div>
         </div>
       ) : null}
-      <div className="absolute top-4 left-1/2 z-20 w-full max-w-none -translate-x-1/2 px-1 sm:max-w-[1440px] sm:px-6 lg:px-10">
-        <div className="flex justify-end gap-3">
-          <div className="hidden h-10 items-center border border-border bg-surface px-5 text-sm text-primary sm:inline-flex">
-            {user.name}
+      <dialog
+        ref={profileDialogRef}
+        id="user-profile-dialog"
+        aria-labelledby="user-profile-title"
+        className="m-auto w-[calc(100%_-_2rem)] max-w-sm rounded-xl border border-border bg-surface p-5 text-foreground shadow-xl backdrop:bg-overlay sm:p-6"
+      >
+        <h2 id="user-profile-title" className="text-xl font-semibold">
+          Meu perfil
+        </h2>
+        <dl className="mt-5 space-y-3 rounded-lg border border-border bg-surface-soft p-4">
+          <div>
+            <dt className="text-sm font-medium text-muted">Nome</dt>
+            <dd className="wrap-anywhere">{user.name}</dd>
           </div>
-          {!user.googleLinked ? (
-            <button type="button" onClick={() => setShowGoogleLink(true)} className="inline-flex h-8 items-center border border-primary bg-surface px-3 text-[0.8rem] text-primary sm:h-10 sm:px-5 sm:text-sm">Vincular Google</button>
-          ) : null}
-          <button
-            type="button"
-            onClick={handleLogout}
-            disabled={isSubmitting}
-            className="inline-flex h-8 items-center justify-center border border-primary bg-surface px-3 text-[0.8rem] font-semibold text-primary transition hover:bg-primary hover:text-white disabled:cursor-not-allowed disabled:opacity-70 sm:h-10 sm:px-5 sm:text-sm"
-          >
-            {isSubmitting ? "Saindo..." : "Sair"}
+          <div>
+            <dt className="text-sm font-medium text-muted">E-mail</dt>
+            <dd className="wrap-anywhere">{user.email}</dd>
+          </div>
+          <div>
+            <dt className="text-sm font-medium text-muted">Senha</dt>
+            <dd className="flex items-center gap-2">
+              <span aria-hidden="true">••••••••</span>
+              <span className="text-sm text-muted">Valor ilustrativo</span>
+            </dd>
+          </div>
+        </dl>
+        <form method="dialog" className="mt-5 flex justify-end">
+          <button type="submit" className="cursor-pointer rounded-lg bg-primary px-4 py-2 font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+            Fechar
           </button>
-        </div>
-      </div>
+        </form>
+      </dialog>
       {showGoogleLink && !user.googleLinked ? <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4" role="presentation" onClick={() => setShowGoogleLink(false)}>
         <form className="w-full max-w-sm rounded-xl bg-surface p-6 text-foreground shadow-xl" role="dialog" aria-modal="true" aria-labelledby="google-link-title" onClick={(event) => event.stopPropagation()} onSubmit={async (event) => {
           event.preventDefault();
@@ -259,7 +274,33 @@ export function AuthenticatedHome() {
           <div className="mt-5 flex justify-end gap-3"><button type="button" onClick={() => setShowGoogleLink(false)}>Cancelar</button><button type="submit" disabled={isSubmitting} className="rounded-lg bg-primary px-4 py-2 text-white disabled:opacity-50">Continuar</button></div>
         </form>
       </div> : null}
-      <DashboardPage userId={user.id} />
+      <DashboardPage
+        userId={user.id}
+        accountActions={
+          <div className="ml-auto flex min-w-0 max-w-full items-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              aria-controls="user-profile-dialog"
+              onClick={() => profileDialogRef.current?.showModal()}
+              className="h-8 min-w-0 max-w-32 cursor-pointer truncate border border-border bg-surface px-2 text-[0.8rem] text-primary hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:h-10 sm:px-3 sm:text-sm"
+            >
+              {user.name}
+            </button>
+            {!user.googleLinked ? (
+              <button type="button" onClick={() => setShowGoogleLink(true)} className="inline-flex h-8 shrink-0 items-center border border-primary bg-surface px-3 text-[0.8rem] text-primary sm:h-10 sm:px-5 sm:text-sm">Vincular Google</button>
+            ) : null}
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={isSubmitting}
+              className="inline-flex h-8 shrink-0 items-center justify-center border border-primary bg-surface px-3 text-[0.8rem] font-semibold text-primary transition hover:bg-primary hover:text-white disabled:cursor-not-allowed disabled:opacity-70 sm:h-10 sm:px-5 sm:text-sm"
+            >
+              {isSubmitting ? "Saindo..." : "Sair"}
+            </button>
+          </div>
+        }
+      />
     </div>
   );
 }
