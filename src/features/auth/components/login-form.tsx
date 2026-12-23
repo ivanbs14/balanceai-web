@@ -60,6 +60,7 @@ export function LoginForm({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [showRegistrationNotice, setShowRegistrationNotice] = useState(false);
   const areLoginActionsDisabled = isSubmitting || !isApiReady;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -239,10 +240,20 @@ export function LoginForm({
               <button
                 type="button"
                 className="font-bold text-primary transition hover:text-primary-strong"
+                aria-controls="registration-notice"
+                aria-expanded={showRegistrationNotice}
+                onClick={() => setShowRegistrationNotice(true)}
               >
                 Criar conta
               </button>
             </p>
+            <div id="registration-notice" role="status">
+              {showRegistrationNotice && (
+                <p className="mt-2 text-sm text-danger-foreground">
+                  No momento cadastro apenas pelo Google
+                </p>
+              )}
+            </div>
           </footer>
         </section>
 
