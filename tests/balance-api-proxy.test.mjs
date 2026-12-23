@@ -77,3 +77,43 @@ test("only exposes routes used by the main web app", async (t) => {
   assert.equal(response.status, 404);
   assert.equal(fetchUpstream.mock.callCount(), 0);
 });
+
+test("forwards authenticated profile updates and keeps other user routes private", async (t) => {
+  const settings = {
+    BALANCE_API_ORIGIN: "https://api.example.test",
+    BALANCE_WEB_PROXY_SECRET: "a-test-only-proxy-key-with-32-chars",
+  };
+  for (const [name, value] of Object.entries(settings)) {
+    const previous = process.env[name];
+    process.env[name] = value;
+    t.after(() => {
+      if (previous === undefined) delete process.env[name];
+      else process.env[name] = previous;
+    });
+  }
+
+  const path = "/user/7de11eb6-57e2-4c85-8edb-88e493059a24";
+  const web = "https://web.example.test/api";
+  const context = { ip: "192.0.2.41" };
+  const body = JSON.stringify({ currentPassword: "current-test", password: "new-test" });
+  const fetchUpstream = t.mock.method(globalThis, "fetch", async () =>
+    Response.json({ name: "Nome do perfil" }),
+  );
+
+  const response = await proxy(new Request(`${web}${path}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", Cookie: "balance_auth=session" },
+    body,
+  }), context);
+
+  assert.equal(response.status, 200);
+  const [target, options] = fetchUpstream.mock.calls[0].arguments;
+  assert.equal(target.href, `${settings.BALANCE_API_ORIGIN}${path}`);
+  assert.equal(options.method, "PUT");
+  assert.equal(options.headers.get("Cookie"), "balance_auth=session");
+  assert.equal(options.headers.get("Content-Type"), "application/json");
+  assert.equal(new TextDecoder().decode(options.body), body);
+  assert.equal((await proxy(new Request(`${web}${path}`), context)).status, 404);
+  assert.equal((await proxy(new Request(`${web}/user`, { method: "POST" }), context)).status, 404);
+  assert.equal(fetchUpstream.mock.callCount(), 1);
+});

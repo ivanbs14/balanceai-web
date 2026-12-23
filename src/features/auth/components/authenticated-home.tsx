@@ -13,6 +13,7 @@ import {
 } from "../api";
 import { AuthUser } from "../types";
 import { LoginForm } from "./login-form";
+import { ProfileDialog } from "./profile-dialog";
 
 const AUTH_ERROR_MAP: Record<string, string> = {
   google_state_invalid: "Nao foi possivel validar o login com Google.",
@@ -221,44 +222,11 @@ export function AuthenticatedHome() {
           </div>
         </div>
       ) : null}
-      <dialog
-        ref={profileDialogRef}
-        id="user-profile-dialog"
-        aria-labelledby="user-profile-title"
-        className="m-auto w-[calc(100%_-_2rem)] max-w-sm rounded-xl border border-border bg-surface p-5 text-foreground shadow-xl backdrop:bg-overlay sm:p-6"
-      >
-        <h2 id="user-profile-title" className="text-xl font-semibold">
-          Meu perfil
-        </h2>
-        <dl className="mt-5 space-y-3 rounded-lg border border-border bg-surface-soft p-4">
-          <div>
-            <dt className="text-sm font-medium text-muted">Nome</dt>
-            <dd className="wrap-anywhere">{user.name}</dd>
-          </div>
-          <div>
-            <dt className="text-sm font-medium text-muted">E-mail</dt>
-            <dd className="wrap-anywhere">{user.email}</dd>
-          </div>
-          <div>
-            <dt className="text-sm font-medium text-muted">Senha</dt>
-            <dd className="flex items-center gap-2">
-              {user.hasPassword && <span aria-hidden="true">••••••••</span>}
-              <span className="text-sm text-muted">
-                {user.hasPassword === undefined
-                  ? "Status da senha indisponível"
-                  : user.hasPassword
-                    ? "Senha local configurada"
-                    : "Nenhuma senha local configurada"}
-              </span>
-            </dd>
-          </div>
-        </dl>
-        <form method="dialog" className="mt-5 flex justify-end">
-          <button type="submit" className="cursor-pointer rounded-lg bg-primary px-4 py-2 font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-            Fechar
-          </button>
-        </form>
-      </dialog>
+      <ProfileDialog
+        dialogRef={profileDialogRef}
+        user={user}
+        onNameChange={(name) => setUser({ ...user, name })}
+      />
       {showGoogleLink && !user.googleLinked ? <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4" role="presentation" onClick={() => setShowGoogleLink(false)}>
         <form className="w-full max-w-sm rounded-xl bg-surface p-6 text-foreground shadow-xl" role="dialog" aria-modal="true" aria-labelledby="google-link-title" onClick={(event) => event.stopPropagation()} onSubmit={async (event) => {
           event.preventDefault();

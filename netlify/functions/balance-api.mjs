@@ -22,7 +22,9 @@ export default async function proxy(request, context) {
   const incoming = new URL(request.url);
   const path = incoming.pathname.slice("/api".length) || "/";
   const root = path.split("/")[1];
-  if (path === "/" ? request.method !== "GET" : !allowedRoots.has(root)) {
+  const isProfileUpdate = request.method === "PUT" &&
+    /^\/user\/[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(path);
+  if (path === "/" ? request.method !== "GET" : !allowedRoots.has(root) && !isProfileUpdate) {
     return error(404, "Rota não encontrada.");
   }
 
