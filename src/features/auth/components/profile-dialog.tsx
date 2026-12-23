@@ -1,3 +1,4 @@
+import { Eye, EyeOff, Pencil } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
 import { updateProfile, type ProfileUpdate } from "../api";
 import type { AuthUser } from "../types";
@@ -10,7 +11,55 @@ type ProfileDialogProps = {
 
 const fieldClass = "mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2";
 const actionClass = "cursor-pointer text-sm font-semibold text-primary hover:underline disabled:opacity-50";
+const editButtonClass = "absolute top-1/2 right-0 inline-flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-primary transition hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50";
 const buttonClass = "cursor-pointer rounded-lg bg-primary px-4 py-2 font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50";
+
+function ProfilePasswordField({
+  label,
+  name,
+  autoComplete,
+  inputRef,
+}: {
+  label: string;
+  name: string;
+  autoComplete: "current-password" | "new-password";
+  inputRef?: RefObject<HTMLInputElement | null>;
+}) {
+  const [visible, setVisible] = useState(false);
+  const id = `profile-${name}`;
+  const visibilityLabel = `${visible ? "Ocultar" : "Mostrar"} ${label.toLowerCase()}`;
+  const VisibilityIcon = visible ? EyeOff : Eye;
+
+  return (
+    <div>
+      <label htmlFor={id} className="block text-sm">{label}</label>
+      <div className="relative mt-1">
+        <input
+          ref={inputRef}
+          id={id}
+          name={name}
+          type={visible ? "text" : "password"}
+          autoComplete={autoComplete}
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          required
+          className="w-full rounded-lg border border-border bg-surface py-2 pr-12 pl-3"
+        />
+        <button
+          type="button"
+          aria-label={visibilityLabel}
+          aria-controls={id}
+          title={visibilityLabel}
+          onClick={() => setVisible((current) => !current)}
+          className="absolute top-1/2 right-1 inline-flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted transition hover:text-primary focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <VisibilityIcon size={18} aria-hidden />
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export function ProfileDialog({ dialogRef, user, onNameChange }: ProfileDialogProps) {
   const [editing, setEditing] = useState<"name" | "password" | null>(null);
@@ -93,15 +142,28 @@ export function ProfileDialog({ dialogRef, user, onNameChange }: ProfileDialogPr
     >
       <h2 id="user-profile-title" className="text-xl font-semibold">Meu perfil</h2>
       <dl className="mt-5 space-y-3 rounded-lg border border-border bg-surface-soft p-4">
-        <div>
+        <div className="relative pr-11">
           <dt className="text-sm font-medium text-muted">Nome</dt>
-          <dd className="wrap-anywhere">{user.name}</dd>
+          <dd className="wrap-anywhere">
+            {user.name}
+            <button
+              type="button"
+              className={editButtonClass}
+              aria-label="Alterar nome"
+              title="Alterar nome"
+              aria-expanded={editing === "name"}
+              disabled={saving}
+              onClick={(event) => startEditing("name", event.currentTarget)}
+            >
+              <Pencil size={16} aria-hidden />
+            </button>
+          </dd>
         </div>
         <div>
           <dt className="text-sm font-medium text-muted">E-mail</dt>
           <dd className="wrap-anywhere">{user.email}</dd>
         </div>
-        <div>
+        <div className={user.hasPassword ? "relative pr-11" : undefined}>
           <dt className="text-sm font-medium text-muted">Senha</dt>
           <dd className="flex items-center gap-2">
             {user.hasPassword && <span aria-hidden="true">••••••••</span>}
@@ -112,31 +174,22 @@ export function ProfileDialog({ dialogRef, user, onNameChange }: ProfileDialogPr
                   ? "Senha local configurada"
                   : "Nenhuma senha local configurada"}
             </span>
+            {user.hasPassword && (
+              <button
+                type="button"
+                className={editButtonClass}
+                aria-label="Alterar senha"
+                title="Alterar senha"
+                aria-expanded={editing === "password"}
+                disabled={saving}
+                onClick={(event) => startEditing("password", event.currentTarget)}
+              >
+                <Pencil size={16} aria-hidden />
+              </button>
+            )}
           </dd>
         </div>
       </dl>
-      <div className="mt-4 flex flex-wrap gap-4">
-        <button
-          type="button"
-          className={actionClass}
-          aria-expanded={editing === "name"}
-          disabled={saving}
-          onClick={(event) => startEditing("name", event.currentTarget)}
-        >
-          Alterar nome
-        </button>
-        {user.hasPassword && (
-          <button
-            type="button"
-            className={actionClass}
-            aria-expanded={editing === "password"}
-            disabled={saving}
-            onClick={(event) => startEditing("password", event.currentTarget)}
-          >
-            Alterar senha
-          </button>
-        )}
-      </div>
       {editing && (
         <form key={editing} onSubmit={handleSubmit} className="mt-4">
           <fieldset disabled={saving} className="space-y-3">
@@ -147,18 +200,14 @@ export function ProfileDialog({ dialogRef, user, onNameChange }: ProfileDialogPr
               </label>
             ) : (
               <>
-                <label className="block text-sm">
-                  Senha atual
-                  <input ref={firstFieldRef} name="currentPassword" type="password" autoComplete="current-password" required className={fieldClass} />
-                </label>
-                <label className="block text-sm">
-                  Nova senha
-                  <input name="password" type="password" autoComplete="new-password" required className={fieldClass} />
-                </label>
-                <label className="block text-sm">
-                  Confirmar nova senha
-                  <input name="confirmPassword" type="password" autoComplete="new-password" required className={fieldClass} />
-                </label>
+                <ProfilePasswordField
+                  label="Senha atual"
+                  name="currentPassword"
+                  autoComplete="current-password"
+                  inputRef={firstFieldRef}
+                />
+                <ProfilePasswordField label="Nova senha" name="password" autoComplete="new-password" />
+                <ProfilePasswordField label="Confirmação da nova senha" name="confirmPassword" autoComplete="new-password" />
               </>
             )}
             {error && <p role="alert" className="text-sm text-danger-foreground">{error}</p>}
