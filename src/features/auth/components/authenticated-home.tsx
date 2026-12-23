@@ -242,8 +242,14 @@ export function AuthenticatedHome() {
           <div>
             <dt className="text-sm font-medium text-muted">Senha</dt>
             <dd className="flex items-center gap-2">
-              <span aria-hidden="true">••••••••</span>
-              <span className="text-sm text-muted">Valor ilustrativo</span>
+              {user.hasPassword && <span aria-hidden="true">••••••••</span>}
+              <span className="text-sm text-muted">
+                {user.hasPassword === undefined
+                  ? "Status da senha indisponível"
+                  : user.hasPassword
+                    ? "Senha local configurada"
+                    : "Nenhuma senha local configurada"}
+              </span>
             </dd>
           </div>
         </dl>

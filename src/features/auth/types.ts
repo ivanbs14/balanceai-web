@@ -4,6 +4,7 @@ export type AuthUser = {
   email: string;
   role: string;
   googleLinked: boolean;
+  hasPassword?: boolean;
 };
 
 export type AuthSessionResponse = {
