@@ -11,7 +11,7 @@ type ProfileDialogProps = {
 
 const fieldClass = "w-full rounded-lg border border-border bg-surface py-2 pl-3";
 const actionClass = "cursor-pointer text-sm font-semibold text-primary hover:underline disabled:opacity-50";
-const editButtonClass = "absolute top-1/2 right-0 inline-flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-primary transition hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50";
+const editButtonClass = "inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-primary transition hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50";
 const visibilityButtonClass = "inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted transition hover:text-primary focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50";
 const buttonClass = "cursor-pointer rounded-lg bg-primary px-4 py-2 font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50";
 
@@ -160,7 +160,7 @@ export function ProfileDialog({ dialogRef, user, onNameChange }: ProfileDialogPr
             {user.name}
             <button
               type="button"
-              className={editButtonClass}
+              className={`absolute top-1/2 right-0 -translate-y-1/2 ${editButtonClass}`}
               aria-label="Alterar nome"
               title="Alterar nome"
               aria-expanded={editing === "name"}
@@ -175,39 +175,41 @@ export function ProfileDialog({ dialogRef, user, onNameChange }: ProfileDialogPr
           <dt className="text-sm font-medium text-muted">E-mail</dt>
           <dd className="wrap-anywhere">{user.email}</dd>
         </div>
-        <div className={user.hasPassword ? "relative pr-11" : undefined}>
+        <div className={user.hasPassword ? "relative pr-20" : undefined}>
           <dt className="text-sm font-medium text-muted">Senha</dt>
           <dd className="flex items-center gap-2">
             {user.hasPassword ? (
               <>
                 <span aria-hidden="true">••••••••</span>
-                <button
-                  type="button"
-                  className={visibilityButtonClass}
-                  aria-label={currentPasswordVisibilityLabel}
-                  aria-controls={editing === "password" ? "profile-currentPassword" : undefined}
-                  title={currentPasswordVisibilityLabel}
-                  disabled={saving}
-                  onClick={(event) => {
-                    if (editing !== "password") {
-                      startEditing("password", event.currentTarget);
-                    }
-                    setShowCurrentPassword(!showCurrentPassword);
-                  }}
-                >
-                  {showCurrentPassword ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
-                </button>
-                <button
-                  type="button"
-                  className={editButtonClass}
-                  aria-label="Alterar senha"
-                  title="Alterar senha"
-                  aria-expanded={editing === "password"}
-                  disabled={saving}
-                  onClick={(event) => startEditing("password", event.currentTarget)}
-                >
-                  <Pencil size={16} aria-hidden />
-                </button>
+                <div className="absolute top-1/2 right-0 flex -translate-y-1/2 items-center gap-1">
+                  <button
+                    type="button"
+                    className={editButtonClass}
+                    aria-label={currentPasswordVisibilityLabel}
+                    aria-controls={editing === "password" ? "profile-currentPassword" : undefined}
+                    title={currentPasswordVisibilityLabel}
+                    disabled={saving}
+                    onClick={(event) => {
+                      if (editing !== "password") {
+                        startEditing("password", event.currentTarget);
+                      }
+                      setShowCurrentPassword(!showCurrentPassword);
+                    }}
+                  >
+                    {showCurrentPassword ? <EyeOff size={16} aria-hidden /> : <Eye size={16} aria-hidden />}
+                  </button>
+                  <button
+                    type="button"
+                    className={editButtonClass}
+                    aria-label="Alterar senha"
+                    title="Alterar senha"
+                    aria-expanded={editing === "password"}
+                    disabled={saving}
+                    onClick={(event) => startEditing("password", event.currentTarget)}
+                  >
+                    <Pencil size={16} aria-hidden />
+                  </button>
+                </div>
               </>
             ) : (
               <span className="text-sm text-muted">
