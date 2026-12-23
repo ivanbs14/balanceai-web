@@ -168,13 +168,12 @@ export function ProfileDialog({ dialogRef, user, onNameChange }: ProfileDialogPr
         <div className="mt-4 flex justify-end">
           <button
             type="button"
-            className={`${actionClass} inline-flex items-center gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`}
+            className={`${actionClass} rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`}
             aria-expanded={editing === "password"}
             disabled={saving}
             onClick={(event) => startEditing("password", event.currentTarget)}
           >
             Alterar senha
-            <Pencil size={16} aria-hidden />
           </button>
         </div>
       )}
