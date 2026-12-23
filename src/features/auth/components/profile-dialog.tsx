@@ -9,9 +9,10 @@ type ProfileDialogProps = {
   onNameChange: (name: string) => void;
 };
 
-const fieldClass = "mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2";
+const fieldClass = "w-full rounded-lg border border-border bg-surface py-2 pl-3";
 const actionClass = "cursor-pointer text-sm font-semibold text-primary hover:underline disabled:opacity-50";
 const editButtonClass = "absolute top-1/2 right-0 inline-flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-primary transition hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50";
+const visibilityButtonClass = "inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted transition hover:text-primary focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50";
 const buttonClass = "cursor-pointer rounded-lg bg-primary px-4 py-2 font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50";
 
 function ProfilePasswordField({
@@ -19,13 +20,16 @@ function ProfilePasswordField({
   name,
   autoComplete,
   inputRef,
+  visible: externalVisibility,
 }: {
   label: string;
   name: string;
   autoComplete: "current-password" | "new-password";
   inputRef?: RefObject<HTMLInputElement | null>;
+  visible?: boolean;
 }) {
-  const [visible, setVisible] = useState(false);
+  const [localVisibility, setLocalVisibility] = useState(false);
+  const visible = externalVisibility ?? localVisibility;
   const id = `profile-${name}`;
   const visibilityLabel = `${visible ? "Ocultar" : "Mostrar"} ${label.toLowerCase()}`;
   const VisibilityIcon = visible ? EyeOff : Eye;
@@ -44,18 +48,20 @@ function ProfilePasswordField({
           autoCorrect="off"
           spellCheck={false}
           required
-          className="w-full rounded-lg border border-border bg-surface py-2 pr-12 pl-3"
+          className={`${fieldClass} ${externalVisibility === undefined ? "pr-12" : "pr-3"}`}
         />
-        <button
-          type="button"
-          aria-label={visibilityLabel}
-          aria-controls={id}
-          title={visibilityLabel}
-          onClick={() => setVisible((current) => !current)}
-          className="absolute top-1/2 right-1 inline-flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted transition hover:text-primary focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <VisibilityIcon size={18} aria-hidden />
-        </button>
+        {externalVisibility === undefined && (
+          <button
+            type="button"
+            aria-label={visibilityLabel}
+            aria-controls={id}
+            title={visibilityLabel}
+            onClick={() => setLocalVisibility((current) => !current)}
+            className={`absolute top-1/2 right-1 -translate-y-1/2 ${visibilityButtonClass}`}
+          >
+            <VisibilityIcon size={18} aria-hidden />
+          </button>
+        )}
       </div>
     </div>
   );
@@ -66,6 +72,7 @@ export function ProfileDialog({ dialogRef, user, onNameChange }: ProfileDialogPr
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const firstFieldRef = useRef<HTMLInputElement>(null);
   const editButtonRef = useRef<HTMLButtonElement | null>(null);
 
@@ -80,6 +87,7 @@ export function ProfileDialog({ dialogRef, user, onNameChange }: ProfileDialogPr
   function startEditing(field: "name" | "password", button: HTMLButtonElement) {
     editButtonRef.current = button;
     setEditing(field);
+    setShowCurrentPassword(false);
     setError("");
     setSuccess("");
     if (editing === field) firstFieldRef.current?.focus();
@@ -87,8 +95,13 @@ export function ProfileDialog({ dialogRef, user, onNameChange }: ProfileDialogPr
 
   function finishEditing() {
     setEditing(null);
+    setShowCurrentPassword(false);
     setError("");
   }
+
+  const currentPasswordVisibilityLabel = showCurrentPassword
+    ? "Ocultar senha atual digitada"
+    : "Mostrar senha atual digitada";
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -134,8 +147,7 @@ export function ProfileDialog({ dialogRef, user, onNameChange }: ProfileDialogPr
       className="m-auto max-h-[calc(100%_-_2rem)] w-[calc(100%_-_2rem)] max-w-sm overflow-y-auto rounded-xl border border-border bg-surface p-5 text-foreground shadow-xl backdrop:bg-overlay sm:p-6"
       onCancel={(event) => { if (saving) event.preventDefault(); }}
       onClose={() => {
-        setEditing(null);
-        setError("");
+        finishEditing();
         setSuccess("");
         editButtonRef.current = null;
       }}
@@ -166,26 +178,43 @@ export function ProfileDialog({ dialogRef, user, onNameChange }: ProfileDialogPr
         <div className={user.hasPassword ? "relative pr-11" : undefined}>
           <dt className="text-sm font-medium text-muted">Senha</dt>
           <dd className="flex items-center gap-2">
-            {user.hasPassword && <span aria-hidden="true">••••••••</span>}
-            <span className="text-sm text-muted">
-              {user.hasPassword === undefined
-                ? "Status da senha indisponível"
-                : user.hasPassword
-                  ? "Senha local configurada"
+            {user.hasPassword ? (
+              <>
+                <span aria-hidden="true">••••••••</span>
+                <button
+                  type="button"
+                  className={visibilityButtonClass}
+                  aria-label={currentPasswordVisibilityLabel}
+                  aria-controls={editing === "password" ? "profile-currentPassword" : undefined}
+                  title={currentPasswordVisibilityLabel}
+                  disabled={saving}
+                  onClick={(event) => {
+                    if (editing !== "password") {
+                      startEditing("password", event.currentTarget);
+                    }
+                    setShowCurrentPassword(!showCurrentPassword);
+                  }}
+                >
+                  {showCurrentPassword ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
+                </button>
+                <button
+                  type="button"
+                  className={editButtonClass}
+                  aria-label="Alterar senha"
+                  title="Alterar senha"
+                  aria-expanded={editing === "password"}
+                  disabled={saving}
+                  onClick={(event) => startEditing("password", event.currentTarget)}
+                >
+                  <Pencil size={16} aria-hidden />
+                </button>
+              </>
+            ) : (
+              <span className="text-sm text-muted">
+                {user.hasPassword === undefined
+                  ? "Status da senha indisponível"
                   : "Nenhuma senha local configurada"}
-            </span>
-            {user.hasPassword && (
-              <button
-                type="button"
-                className={editButtonClass}
-                aria-label="Alterar senha"
-                title="Alterar senha"
-                aria-expanded={editing === "password"}
-                disabled={saving}
-                onClick={(event) => startEditing("password", event.currentTarget)}
-              >
-                <Pencil size={16} aria-hidden />
-              </button>
+              </span>
             )}
           </dd>
         </div>
@@ -196,7 +225,7 @@ export function ProfileDialog({ dialogRef, user, onNameChange }: ProfileDialogPr
             {editing === "name" ? (
               <label className="block text-sm">
                 Novo nome
-                <input ref={firstFieldRef} name="name" autoComplete="name" defaultValue={user.name} required className={fieldClass} />
+                <input ref={firstFieldRef} name="name" autoComplete="name" defaultValue={user.name} required className={`${fieldClass} mt-1 pr-3`} />
               </label>
             ) : (
               <>
@@ -205,6 +234,7 @@ export function ProfileDialog({ dialogRef, user, onNameChange }: ProfileDialogPr
                   name="currentPassword"
                   autoComplete="current-password"
                   inputRef={firstFieldRef}
+                  visible={showCurrentPassword}
                 />
                 <ProfilePasswordField label="Nova senha" name="password" autoComplete="new-password" />
                 <ProfilePasswordField label="Confirmação da nova senha" name="confirmPassword" autoComplete="new-password" />
