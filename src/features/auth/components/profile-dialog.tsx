@@ -6,7 +6,7 @@ import type { AuthUser } from "../types";
 type ProfileDialogProps = {
   dialogRef: RefObject<HTMLDialogElement | null>;
   user: AuthUser;
-  onNameChange: (name: string) => void;
+  onProfileChange: (changes: Pick<AuthUser, "name"> | { hasPassword: true }) => void;
 };
 
 const fieldClass = "w-full rounded-lg border border-border bg-surface py-2 pl-3";
@@ -62,7 +62,7 @@ function ProfilePasswordField({
   );
 }
 
-export function ProfileDialog({ dialogRef, user, onNameChange }: ProfileDialogProps) {
+export function ProfileDialog({ dialogRef, user, onProfileChange }: ProfileDialogProps) {
   const [editing, setEditing] = useState<"name" | "password" | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -110,14 +110,16 @@ export function ProfileDialog({ dialogRef, user, onNameChange }: ProfileDialogPr
         setError("As novas senhas não coincidem.");
         return;
       }
-      changes = { password, currentPassword: String(fields.get("currentPassword") ?? "") };
+      changes = user.hasPassword === false
+        ? { password }
+        : { password, currentPassword: String(fields.get("currentPassword") ?? "") };
     }
 
     setSaving(true);
     setError("");
     try {
       const profile = await updateProfile(user.id, changes);
-      if ("name" in changes) onNameChange(profile.name);
+      onProfileChange("name" in changes ? { name: profile.name } : { hasPassword: true });
       setSuccess(editing === "name" ? "Nome atualizado." : "Senha atualizada.");
       finishEditing();
     } catch (error) {
@@ -164,19 +166,17 @@ export function ProfileDialog({ dialogRef, user, onNameChange }: ProfileDialogPr
           <dd className="wrap-anywhere">{user.email}</dd>
         </div>
       </dl>
-      {user.hasPassword && (
-        <div className="mt-4 flex justify-end">
-          <button
-            type="button"
-            className={`${actionClass} rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`}
-            aria-expanded={editing === "password"}
-            disabled={saving}
-            onClick={(event) => startEditing("password", event.currentTarget)}
-          >
-            Alterar senha
-          </button>
-        </div>
-      )}
+      <div className="mt-4 flex justify-end">
+        <button
+          type="button"
+          className={`${actionClass} rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`}
+          aria-expanded={editing === "password"}
+          disabled={saving}
+          onClick={(event) => startEditing("password", event.currentTarget)}
+        >
+          {user.hasPassword === false ? "Cadastrar senha" : "Alterar senha"}
+        </button>
+      </div>
       {editing && (
         <form key={editing} onSubmit={handleSubmit} className="mt-4">
           <fieldset disabled={saving} className="space-y-3">
@@ -187,13 +187,15 @@ export function ProfileDialog({ dialogRef, user, onNameChange }: ProfileDialogPr
               </label>
             ) : (
               <>
-                <ProfilePasswordField
-                  label="Senha atual"
-                  name="currentPassword"
-                  autoComplete="current-password"
-                  inputRef={firstFieldRef}
-                />
-                <ProfilePasswordField label="Nova senha" name="password" autoComplete="new-password" />
+                {user.hasPassword !== false && (
+                  <ProfilePasswordField
+                    label="Senha atual"
+                    name="currentPassword"
+                    autoComplete="current-password"
+                    inputRef={firstFieldRef}
+                  />
+                )}
+                <ProfilePasswordField inputRef={user.hasPassword === false ? firstFieldRef : undefined} label="Nova senha" name="password" autoComplete="new-password" />
                 <ProfilePasswordField label="Confirmação da nova senha" name="confirmPassword" autoComplete="new-password" />
               </>
             )}

@@ -225,7 +225,7 @@ export function AuthenticatedHome() {
       <ProfileDialog
         dialogRef={profileDialogRef}
         user={user}
-        onNameChange={(name) => setUser({ ...user, name })}
+        onProfileChange={(changes) => setUser({ ...user, ...changes })}
       />
       {showGoogleLink && !user.googleLinked ? <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4" role="presentation" onClick={() => setShowGoogleLink(false)}>
         <form className="w-full max-w-sm rounded-xl bg-surface p-6 text-foreground shadow-xl" role="dialog" aria-modal="true" aria-labelledby="google-link-title" onClick={(event) => event.stopPropagation()} onSubmit={async (event) => {

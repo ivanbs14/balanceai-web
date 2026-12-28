@@ -61,7 +61,7 @@ export async function login(email: string, password: string) {
   return parseJsonResponse<AuthSessionResponse>(response);
 }
 
-export type ProfileUpdate = { name: string } | { currentPassword: string; password: string };
+export type ProfileUpdate = { name: string } | { currentPassword?: string; password: string };
 
 export async function updateProfile(userId: string, changes: ProfileUpdate) {
   const response = await fetch(`${API_BASE_URL}/user/${encodeURIComponent(userId)}`, {
