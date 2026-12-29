@@ -72,7 +72,7 @@ export function LoginForm({
   }
 
   return (
-    <main className="relative flex min-h-screen items-start justify-center overflow-hidden bg-background bg-[url(/bg_mobile.png)] bg-cover bg-center bg-no-repeat md:bg-[url(/bg_descktop.png)] px-4 pb-4 pt-8 text-foreground sm:items-center sm:px-6 sm:py-6">
+    <main className="relative flex min-h-screen items-start justify-center overflow-hidden px-4 pb-4 pt-8 text-foreground sm:items-center sm:px-6 sm:py-6">
       <div className="relative z-10 w-full max-w-110">
         <header className="mb-6 text-center">
           <div className="mb-3 flex justify-center">

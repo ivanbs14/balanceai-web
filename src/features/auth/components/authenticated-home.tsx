@@ -181,7 +181,7 @@ export function AuthenticatedHome() {
 
   if (isPreparingAuth) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[linear-gradient(180deg,var(--color-background)_0%,var(--color-canvas)_100%)] px-6 text-primary">
+      <main className="flex min-h-screen items-center justify-center px-6 text-primary">
         <div className="w-full max-w-lg space-y-4 border border-border bg-surface px-6 py-6 shadow-sm sm:px-8">
           <div className="space-y-2">
             <p className="font-mono text-sm uppercase tracking-[0.2em]">
