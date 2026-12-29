@@ -1,4 +1,4 @@
-import { Pencil, X } from "lucide-react";
+import { Pencil, PiggyBank, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { formatCivilDatePtBr } from "../../../shared/civil-date";
 import { deleteTransation, updateTransation } from "../api";
@@ -11,6 +11,12 @@ type Props = {
   onClose: () => void;
   onSaved: () => void;
 };
+
+const primaryButton =
+  "inline-flex items-center justify-center gap-1 rounded-[0.7rem] bg-ring px-3 py-2 text-[0.74rem] font-semibold uppercase tracking-[0.1em] text-white transition hover:bg-primary-strong disabled:cursor-not-allowed disabled:opacity-60 sm:gap-2 sm:px-5 sm:py-3 sm:text-sm sm:tracking-[0.16em]";
+
+const secondaryButton =
+  "inline-flex items-center justify-center rounded-[0.7rem] border border-border px-3 py-2 text-[0.74rem] font-semibold uppercase tracking-[0.1em] text-muted transition hover:bg-surface-soft disabled:cursor-not-allowed disabled:opacity-50 sm:px-5 sm:py-3 sm:text-sm sm:tracking-[0.16em]";
 
 const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
@@ -58,50 +64,49 @@ export function InvestmentDetails({ name, items, verified, onClose, onSaved }: P
 
   const editing = verified && action?.kind === "edit" && selected;
 
-  function cancelEdit() {
+  function cancelAction() {
     setAction(null);
     setError("");
   }
 
+  const HeaderIcon = editing ? Pencil : PiggyBank;
+
   return (
     <dialog
       ref={dialog}
-      aria-labelledby={editing ? "edit-investment-title" : "investment-title"}
+      aria-labelledby="investment-title"
       onCancel={event => {
         event.preventDefault();
         if (busy) return;
-        if (editing) cancelEdit();
+        if (editing) cancelAction();
         else onClose();
       }}
-      className={editing
-        ? "m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-[560px] overflow-y-auto rounded-[1rem] border-2 border-ring bg-surface p-0 text-foreground shadow-[0_30px_80px_rgba(0,0,0,0.38)] backdrop:bg-overlay backdrop:backdrop-blur-[3px]"
-        : "m-auto max-h-[85dvh] w-[min(92vw,30rem)] bg-surface p-5 text-sm text-foreground backdrop:bg-black/50"}
+      className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-[560px] overflow-y-auto rounded-[1rem] border-2 border-ring bg-surface p-0 text-foreground shadow-[0_30px_80px_rgba(0,0,0,0.38)] backdrop:bg-overlay backdrop:backdrop-blur-[3px]"
     >
-      {editing ? (
-        <>
-          <div className="flex items-center justify-between bg-ring px-3 py-3 text-white sm:px-6 sm:py-5">
-            <div className="flex items-center gap-1.5 sm:gap-3">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/12 sm:h-11 sm:w-11">
-                <Pencil size={18} strokeWidth={2.2} aria-hidden />
-              </span>
-              <h2
-                id="edit-investment-title"
-                className="text-[1rem] font-semibold tracking-tight sm:text-[1.6rem]"
-              >
-                Editar aporte
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={cancelEdit}
-              aria-label="Fechar modal"
-              disabled={busy}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full text-white transition hover:bg-white/12 disabled:cursor-not-allowed disabled:opacity-50 sm:h-10 sm:w-10"
-            >
-              <X size={22} strokeWidth={2.2} />
-            </button>
-          </div>
+      <div className="flex items-center justify-between bg-ring px-3 py-3 text-white sm:px-6 sm:py-5">
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
+          <span className="inline-flex shrink-0 h-8 w-8 items-center justify-center rounded-full bg-white/12 sm:h-11 sm:w-11">
+            <HeaderIcon size={18} strokeWidth={2.2} aria-hidden />
+          </span>
+          <h2
+            id="investment-title"
+            className="break-words text-[1rem] font-semibold tracking-tight sm:text-[1.6rem]"
+          >
+            {editing ? "Editar aporte" : `Aportes em ${name}`}
+          </h2>
+        </div>
+        <button
+          type="button"
+          onClick={editing ? cancelAction : onClose}
+          aria-label="Fechar modal"
+          disabled={busy}
+          className="inline-flex shrink-0 h-8 w-8 items-center justify-center rounded-full text-white transition hover:bg-white/12 disabled:cursor-not-allowed disabled:opacity-50 sm:h-10 sm:w-10"
+        >
+          <X size={22} strokeWidth={2.2} />
+        </button>
+      </div>
 
+      {editing ? (
           <form
             className="space-y-4 px-3 py-3.5 sm:space-y-6 sm:px-8 sm:py-9"
             onSubmit={event => {
@@ -140,34 +145,29 @@ export function InvestmentDetails({ name, items, verified, onClose, onSaved }: P
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">
               <button
                 type="button"
-                onClick={cancelEdit}
+                onClick={cancelAction}
                 disabled={busy}
-                className="inline-flex items-center justify-center rounded-[0.7rem] border border-border px-3 py-2 text-[0.74rem] font-semibold uppercase tracking-[0.1em] text-muted transition hover:bg-surface-soft disabled:cursor-not-allowed disabled:opacity-50 sm:px-5 sm:py-3 sm:text-sm sm:tracking-[0.16em]"
+                className={secondaryButton}
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={busy}
-                className="inline-flex items-center justify-center gap-1 rounded-[0.7rem] bg-ring px-3 py-2 text-[0.74rem] font-semibold uppercase tracking-[0.1em] text-white transition hover:bg-primary-strong disabled:cursor-not-allowed disabled:opacity-60 sm:gap-2 sm:px-5 sm:py-3 sm:text-sm sm:tracking-[0.16em]"
+                className={primaryButton}
               >
                 <Pencil size={14} strokeWidth={2.1} aria-hidden />
                 <span>{busy ? "Salvando..." : "Salvar"}</span>
               </button>
             </div>
           </form>
-        </>
       ) : (
-        <>
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="break-all text-lg font-semibold" id="investment-title">Aportes em {name}</h2>
-            <button disabled={busy} onClick={onClose}>Fechar</button>
-          </div>
+        <div className="space-y-4 px-3 py-3.5 text-sm sm:space-y-6 sm:px-8 sm:py-9 sm:text-base">
           {!verified && <p role="alert">Os aportes divergem do resumo mensal. Atualize o painel para conferir os valores.</p>}
           {items.map(item => {
             const status = item.status === "PAID" ? "Pago" : item.status === "PENDING" ? "Pendente" : "Status desconhecido";
             return (
-              <section key={item.id} className="space-y-2 border-b border-border py-4">
+              <section key={item.id} className="space-y-4 rounded-[0.7rem] border border-border bg-surface-soft p-3 sm:p-4">
                 <div className="flex flex-wrap justify-between gap-2">
                   <span>{formatCivilDatePtBr(item.date)} · {status}</span>
                   <strong>{currency.format(item.amount)}</strong>
@@ -177,9 +177,9 @@ export function InvestmentDetails({ name, items, verified, onClose, onSaved }: P
                     {item.status !== "PENDING" && <p>Somente aportes pendentes permitem edição.</p>}
                     {item.linked && <p>O vínculo com custo fixo impede a exclusão individual.</p>}
                     {verified && !action && (
-                      <div className="flex gap-5 font-semibold">
-                        {item.status === "PENDING" && <button className="py-2 text-primary" onClick={() => setAction({ id: item.id, kind: "edit" })}>Editar</button>}
-                        {!item.linked && <button className="py-2 text-danger-foreground" onClick={() => setAction({ id: item.id, kind: "delete" })}>Excluir</button>}
+                      <div className="flex flex-wrap justify-end gap-2 sm:gap-3">
+                        {item.status === "PENDING" && <button className={primaryButton} onClick={() => setAction({ id: item.id, kind: "edit" })}><Pencil size={14} aria-hidden />Editar</button>}
+                        {!item.linked && <button className="inline-flex items-center justify-center rounded-[0.7rem] border border-border px-3 py-2 text-[0.74rem] font-semibold uppercase tracking-[0.1em] transition hover:bg-surface-soft disabled:cursor-not-allowed disabled:opacity-50 sm:px-5 sm:py-3 sm:text-sm sm:tracking-[0.16em] gap-2 text-danger-foreground" onClick={() => setAction({ id: item.id, kind: "delete" })}><Trash2 size={14} aria-hidden />Excluir</button>}
                       </div>
                     )}
                   </>
@@ -192,9 +192,9 @@ export function InvestmentDetails({ name, items, verified, onClose, onSaved }: P
                     <fieldset disabled={busy} className="space-y-3 disabled:opacity-60">
                         <p className="break-words">Excluir o aporte em {name} de {formatCivilDatePtBr(item.date)} no valor de {currency.format(item.amount)}?</p>
                       {error && <p role="alert" className="text-danger-foreground">{error}</p>}
-                      <div className="flex justify-end gap-4">
-                        <button type="button" onClick={() => { setAction(null); setError(""); }}>Cancelar</button>
-                        <button className="bg-primary px-3 py-2 text-white">
+                      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">
+                        <button type="button" className={secondaryButton} onClick={cancelAction}>Cancelar</button>
+                        <button className={primaryButton}>
                           {busy ? "Aguarde…" : "Confirmar exclusão"}
                         </button>
                       </div>
@@ -204,7 +204,7 @@ export function InvestmentDetails({ name, items, verified, onClose, onSaved }: P
               </section>
             );
           })}
-        </>
+        </div>
       )}
     </dialog>
   );
