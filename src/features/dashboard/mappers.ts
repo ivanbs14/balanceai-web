@@ -7,6 +7,7 @@ import type {
 } from "./api-types";
 import type {
   BreakdownItem,
+  Contribution,
   CardSpendItem,
   CategorySpendItem,
   CreditCardItem,
@@ -386,16 +387,43 @@ function mapExpenseBreakdown(transactions: ApiTransaction[]): BreakdownItem[] {
   );
 }
 
-function mapInvestmentBreakdown(transactions: ApiTransaction[]): BreakdownItem[] {
-  return groupAmounts(
-    transactions
-      .filter((transaction) => transaction.type === "INVESTMENT")
-      .map((transaction) => ({
-        id: transaction.id,
-        label: transaction.name,
-        amount: toNumber(transaction.amount),
-      })),
-  );
+function mapInvestments(transactions: ApiTransaction[], fixedCosts: ApiFixedCostsResponse, summary: ApiSummaryResponse) {
+  const linkedIds = new Set(fixedCosts.data?.map(cost => cost.monthly?.transactionId));
+  const contributions = new Map<string, Contribution[]>();
+  let position = 0;
+
+  for (const transaction of transactions) {
+    const amount = toNumber(transaction.amount);
+    const cents = Math.round(amount * 100);
+    if (transaction.type === "EXPENSE" && transaction.withdrawal === "INVESTMENT" && transaction.paymentStatus === "PAID") {
+      position -= cents;
+    }
+    if (transaction.type !== "INVESTMENT") continue;
+
+    position += cents;
+    const items = contributions.get(transaction.name) ?? [];
+    items.push({
+      id: transaction.id,
+      date: civilDateFromApi(transaction.Date),
+      amount,
+      status: transaction.paymentStatus,
+      installment: Boolean(transaction.installmentGroupId || transaction.installmentInfo || Number(transaction.installments) > 1),
+      linked: linkedIds.has(transaction.id),
+    });
+    contributions.set(transaction.name, items);
+  }
+
+  const investments = Array.from(contributions, ([label, items]) => ({
+    id: items[0].id,
+    label,
+    amount: items.reduce((sum, item) => sum + Math.round(item.amount * 100), 0) / 100,
+  })).sort((a, b) => b.amount - a.amount);
+  const expected = summary.totalValues?.totalInvestments;
+  return {
+    investments,
+    contributions,
+    investmentsVerified: expected != null && Math.round(Number(expected) * 100) === position,
+  };
 }
 
 function mapCardSpending(creditCardResponse: ApiCardAggregateResponse): CardSpendItem[] {
@@ -448,6 +476,8 @@ export function createEmptyDashboardViewModel(monthId: string): DashboardViewMod
     incomeTransactions: [],
     expenses: [],
     investments: [],
+    contributions: new Map(),
+    investmentsVerified: false,
     cardSpending: [],
     categories: [],
   };
@@ -477,7 +507,7 @@ export function mapDashboardViewModel(params: {
     income: mapIncomeBreakdown(transactions),
     incomeTransactions: mapIncomeTransactions(transactions),
     expenses: mapExpenseBreakdown(transactions),
-    investments: mapInvestmentBreakdown(transactions),
+    ...mapInvestments(transactions, fixedCosts, summary),
     cardSpending: mapCardSpending(creditCard),
     categories: mapCategories(summary),
   };

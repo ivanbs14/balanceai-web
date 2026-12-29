@@ -127,7 +127,18 @@ export type DashboardMonthData = {
   categories: CategorySpendItem[];
 };
 
+export type Contribution = {
+  id: string;
+  date: string;
+  amount: number;
+  status?: "PAID" | "PENDING";
+  installment: boolean;
+  linked: boolean;
+};
+
 export type DashboardViewModel = {
+  contributions: Map<string, Contribution[]>;
+  investmentsVerified: boolean;
   monthId: MonthId;
   monthLabel: string;
   summary: SummaryMetrics;

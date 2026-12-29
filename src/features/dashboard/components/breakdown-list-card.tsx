@@ -8,6 +8,7 @@ type BreakdownListCardProps = {
   mobileTotalLabel?: string;
   totalValue: string;
   tone: "income" | "expense" | "investment";
+  onSelect?: (label: string) => void;
   onAddClick?: () => void;
   addButtonLabel?: string;
   addButtonVariant?: "default" | "ghost";
@@ -53,6 +54,7 @@ export function BreakdownListCard({
   mobileTotalLabel,
   totalValue,
   tone,
+  onSelect,
   onAddClick,
   addButtonLabel,
   addButtonVariant = "default",
@@ -117,10 +119,13 @@ export function BreakdownListCard({
       </div>
 
       <div className="mt-2.5 space-y-0 sm:mt-4">
-        {rows.map((row) => (
-          <div
+        {rows.map((row) => {
+          const Row = onSelect ? "button" : "div";
+          return (
+          <Row
+            onClick={onSelect ? () => onSelect(row.label) : undefined}
+            className={`flex w-full items-center justify-between gap-3 border-b border-border py-2 text-left text-[0.8rem] sm:gap-4 sm:py-3 sm:text-[0.92rem] ${onSelect ? "cursor-pointer hover:bg-surface-soft hover:underline" : ""}`}
             key={row.id}
-            className="flex items-center justify-between gap-3 border-b border-border py-2 text-[0.8rem] sm:gap-4 sm:py-3 sm:text-[0.92rem]"
           >
             <span>
               <span className="sm:hidden" title={row.label}>
@@ -131,8 +136,9 @@ export function BreakdownListCard({
             <span className={["font-medium", styles.accent].join(" ")}>
               {row.amount}
             </span>
-          </div>
-        ))}
+          </Row>
+          );
+        })}
       </div>
 
       <div className="mt-3.5 flex items-center justify-between gap-3 text-[0.8rem] font-semibold sm:mt-5 sm:gap-4 sm:text-[0.95rem]">

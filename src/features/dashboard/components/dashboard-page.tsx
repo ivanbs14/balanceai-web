@@ -43,6 +43,7 @@ import type {
   MonthId,
   RecurringFixedCostEditSeed,
 } from "../types";
+import { InvestmentDetails } from "./investment-details";
 import { BreakdownListCard } from "./breakdown-list-card";
 import { AccordionCard } from "./accordion-card";
 import { AddCardModal } from "./add-card-modal";
@@ -241,6 +242,7 @@ export function DashboardPage({ userId, accountActions }: DashboardPageProps) {
   const [isAddCardModalOpen, setIsAddCardModalOpen] = useState(false);
   const [isAddIncomeModalOpen, setIsAddIncomeModalOpen] = useState(false);
   const [isIncomeTransactionsModalOpen, setIsIncomeTransactionsModalOpen] = useState(false);
+  const [investmentName, setInvestmentName] = useState<string | null>(null);
   const [isAddInvestmentModalOpen, setIsAddInvestmentModalOpen] = useState(false);
   const [isAddMonthlyExpenseModalOpen, setIsAddMonthlyExpenseModalOpen] = useState(false);
   const [isMobileViewport, setIsMobileViewport] = useState(false);
@@ -275,21 +277,19 @@ export function DashboardPage({ userId, accountActions }: DashboardPageProps) {
           return;
         }
 
-        setDashboardData(
-          mapDashboardViewModel({
-            monthId: activeMonthId,
-            summary: payload.summary,
-            fixedCosts: payload.fixedCosts,
-            transactions: payload.transactions,
-            creditCard: payload.creditCard,
-          }),
-        );
+        const data = mapDashboardViewModel({
+          monthId: activeMonthId,
+          ...payload,
+        });
+        setDashboardData(data);
+        setInvestmentName(name => name && data.contributions.has(name) ? name : null);
       })
       .catch((error) => {
         if (!isMounted) {
           return;
         }
 
+        setInvestmentName(null);
         setDashboardData(createEmptyDashboardViewModel(activeMonthId));
         setErrorMessage(
           error instanceof Error
@@ -312,6 +312,7 @@ export function DashboardPage({ userId, accountActions }: DashboardPageProps) {
     setIsLoading(true);
     setErrorMessage(null);
     setActiveYear(getYearFromMonthId(monthId));
+    setInvestmentName(null);
     setActiveMonthId(monthId);
     setFixedFilter("all");
   }
@@ -325,6 +326,7 @@ export function DashboardPage({ userId, accountActions }: DashboardPageProps) {
     });
 
     setActiveYear(year);
+    setInvestmentName(null);
     setActiveMonthId(nextMonthId);
     setErrorMessage(null);
     setFixedFilter("all");
@@ -1237,6 +1239,7 @@ export function DashboardPage({ userId, accountActions }: DashboardPageProps) {
           mobileTotalLabel="Total"
           totalValue={formatCurrency(sumAmounts(dashboardData.investments))}
           tone="investment"
+          onSelect={isLoading ? undefined : setInvestmentName}
           onAddClick={() => setIsAddInvestmentModalOpen(true)}
           addButtonLabel="Adicionar investimento"
           addButtonVariant="ghost"
@@ -1407,6 +1410,15 @@ export function DashboardPage({ userId, accountActions }: DashboardPageProps) {
           setReloadToken((current) => current + 1);
         }}
       />
+      {!isLoading && investmentName !== null && (
+        <InvestmentDetails
+          name={investmentName}
+          items={dashboardData.contributions.get(investmentName) ?? []}
+          verified={dashboardData.investmentsVerified}
+          onClose={() => setInvestmentName(null)}
+          onSaved={handleRetryLoad}
+        />
+      )}
       <AddInvestmentModal
         isOpen={isAddInvestmentModalOpen}
         onClose={() => setIsAddInvestmentModalOpen(false)}

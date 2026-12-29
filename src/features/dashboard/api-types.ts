@@ -76,6 +76,7 @@ export type ApiTransaction = {
   name: string;
   type: "DEPOSIT" | "EXPENSE" | "INVESTMENT";
   amount: ApiNumericValue;
+  withdrawal?: "DEPOSIT" | "INVESTMENT" | null;
   isFixed?: boolean | null;
   category: string;
   paymentMethod: string;
