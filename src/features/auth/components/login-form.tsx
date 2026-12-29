@@ -72,27 +72,7 @@ export function LoginForm({
   }
 
   return (
-    <main className="relative flex min-h-screen items-start justify-center overflow-hidden bg-background px-4 pb-4 pt-8 text-foreground sm:items-center sm:px-6 sm:py-6">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-60"
-        style={{
-          backgroundImage: "radial-gradient(rgba(217,119,6,0.22) 0.8px, transparent 0.8px)",
-          backgroundSize: "24px 24px",
-        }}
-      />
-
-      <div
-        aria-hidden
-        className="pointer-events-none absolute left-6 top-6 hidden h-40 w-40 rounded-sm border border-border bg-[linear-gradient(160deg,var(--color-canvas)_0%,var(--color-primary-soft)_100%)] opacity-80 lg:block"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute bottom-6 right-6 hidden h-44 w-44 border border-border bg-[linear-gradient(180deg,var(--color-primary-soft)_0%,var(--color-canvas)_100%)] lg:block"
-      >
-        <div className="absolute bottom-8 left-1/2 h-40 w-28 -translate-x-1/2 rounded-md border border-border bg-canvas" />
-      </div>
-
+    <main className="relative flex min-h-screen items-start justify-center overflow-hidden bg-background bg-[url(/bg_mobile.png)] bg-cover bg-center bg-no-repeat md:bg-[url(/bg_descktop.png)] px-4 pb-4 pt-8 text-foreground sm:items-center sm:px-6 sm:py-6">
       <div className="relative z-10 w-full max-w-110">
         <header className="mb-6 text-center">
           <div className="mb-3 flex justify-center">
