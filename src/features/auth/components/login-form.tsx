@@ -94,7 +94,7 @@ export function LoginForm({
           </p>
         </header>
 
-        <section className="rounded-md border border-border bg-surface/95 px-6 py-5 sm:px-8 sm:py-6">
+        <section className="login-card rounded-2xl border px-5 py-5 sm:px-7">
           <form className="space-y-4" onSubmit={handleSubmit}>
             {apiWakeErrorMessage ? (
               <div className="space-y-3 border border-destructive/20 bg-danger-soft px-4 py-4 text-danger-foreground">
@@ -111,14 +111,14 @@ export function LoginForm({
 
             <div className="space-y-2">
               <label
-                className="block font-mono text-xs uppercase tracking-[0.2em] text-primary"
+                className="block font-mono text-sm font-semibold uppercase tracking-[0.2em] text-primary"
                 htmlFor="email"
               >
                 E-mail
               </label>
-              <div className="relative border border-border bg-surface-soft transition focus-within:border-primary">
+              <div className="relative rounded-md bg-[#e6efff] text-stone-500 shadow-md transition focus-within:ring-2 focus-within:ring-primary">
                 <Mail
-                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted"
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2"
                   size={18}
                 />
                 <input
@@ -127,7 +127,7 @@ export function LoginForm({
                   autoComplete="email"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
-                  className="w-full border-none bg-transparent py-3 pl-12 pr-4 text-[13px] font-medium leading-4.5 text-foreground outline-none placeholder:text-muted/60"
+                  className="h-12 w-full rounded-md border-none bg-transparent pl-12 pr-4 text-base font-medium text-stone-950 outline-none placeholder:text-stone-500"
                   placeholder="seu@email.com"
                   required
                 />
@@ -136,15 +136,15 @@ export function LoginForm({
 
             <div className="space-y-2">
               <label
-                className="block font-mono text-xs uppercase tracking-[0.2em] text-primary"
+                className="block font-mono text-sm font-semibold uppercase tracking-[0.2em] text-primary"
                 htmlFor="password"
               >
                 Senha
               </label>
 
-              <div className="relative border border-border bg-surface-soft transition focus-within:border-primary">
+              <div className="relative rounded-md bg-[#e6efff] text-stone-500 shadow-md transition focus-within:ring-2 focus-within:ring-primary">
                 <Lock
-                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted"
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2"
                   size={18}
                 />
                 <input
@@ -153,14 +153,14 @@ export function LoginForm({
                   autoComplete="current-password"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
-                  className="w-full border-none bg-transparent py-3 pl-12 pr-14 text-[13px] font-medium leading-4.5 text-foreground outline-none placeholder:text-muted/60"
+                  className="h-12 w-full rounded-md border-none bg-transparent pl-12 pr-14 text-base font-medium text-stone-950 outline-none placeholder:text-stone-500"
                   placeholder="••••••••"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((current) => !current)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-muted transition hover:text-primary"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 transition hover:text-stone-950"
                   aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -168,10 +168,10 @@ export function LoginForm({
               </div>
             </div>
 
-            <label className="flex items-center gap-3 text-[13px] text-foreground">
+            <label className="flex cursor-pointer items-center gap-3 text-base text-foreground">
               <input
                 type="checkbox"
-                className="h-5 w-5 rounded-xs border border-border text-primary focus:ring-primary"
+                className="size-5 shrink-0 cursor-pointer accent-primary [color-scheme:light]"
               />
               <span>Lembrar deste dispositivo</span>
             </label>
@@ -185,7 +185,7 @@ export function LoginForm({
             <button
               type="submit"
               disabled={areLoginActionsDisabled}
-              className="w-full border-b-4 border-black/10 bg-primary px-4 py-3.5 text-[20px] font-semibold leading-7 text-white transition hover:bg-primary-strong disabled:cursor-not-allowed disabled:opacity-70"
+              className="h-13 w-full cursor-pointer rounded-md bg-[#ffcd00] px-4 text-xl font-semibold text-white shadow-md transition hover:bg-primary-strong disabled:cursor-not-allowed disabled:opacity-70"
             >
               {isSubmitting ? "Entrando..." : "Entrar"}
             </button>
@@ -194,27 +194,27 @@ export function LoginForm({
               type="button"
               onClick={onGoogleLogin}
               disabled={areLoginActionsDisabled}
-              className="flex w-full items-center justify-center gap-4 border border-border bg-surface-soft px-4 py-3.5 text-[22px] font-medium tracking-[-0.02em] text-foreground transition hover:border-primary disabled:cursor-not-allowed disabled:opacity-70"
+              className="flex h-13 w-full cursor-pointer items-center justify-center gap-4 rounded-md border border-white/30 bg-white/5 px-4 text-xl font-medium tracking-[-0.02em] text-foreground transition hover:border-primary disabled:cursor-not-allowed disabled:opacity-70"
             >
               <GoogleMark />
               Google
             </button>
           </form>
 
-          <div className="my-6 flex items-center">
-            <div className="h-px flex-1 bg-border" />
-            <span className="px-4 font-mono text-xs uppercase tracking-[0.2em] text-muted/60">
+          <div className="my-5 flex items-center">
+            <div className="h-px flex-1 bg-white/40" />
+            <span className="px-4 font-mono text-xs uppercase tracking-[0.2em] text-foreground">
               OU
             </span>
-            <div className="h-px flex-1 bg-border" />
+            <div className="h-px flex-1 bg-white/40" />
           </div>
 
           <footer className="text-center text-foreground">
             <p className="text-sm leading-5">
-              Ainda nao tem uma conta?{" "}
+              Ainda não tem uma conta?{" "}
               <button
                 type="button"
-                className="font-bold text-primary transition hover:text-primary-strong"
+                className="cursor-pointer font-bold text-primary transition hover:text-primary-strong"
                 aria-controls="registration-notice"
                 aria-expanded={showRegistrationNotice}
                 onClick={() => setShowRegistrationNotice(true)}

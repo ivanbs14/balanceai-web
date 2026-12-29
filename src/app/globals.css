@@ -90,3 +90,13 @@ input,
 select {
   font: inherit;
 }
+
+.login-card {
+  background:
+    radial-gradient(ellipse 90% 16% at top left, #facc151c, transparent),
+    radial-gradient(ellipse 90% 16% at bottom right, #facc151c, transparent),
+    linear-gradient(#100908, #100908) padding-box,
+    linear-gradient(165deg, #ffda70, #524943 18%, #524943 82%, #eabb55) border-box;
+  border-color: transparent;
+  box-shadow: 0 0 24px #f59e0b12, inset 0 0 12px #0006;
+}
